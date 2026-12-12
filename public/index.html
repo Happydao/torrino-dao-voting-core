@@ -4,43 +4,39 @@
     <meta charset="UTF-8" />
     <meta name="referrer" content="no-referrer" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Torrino DAO Voting</title>
+    <title>Torrino DAO | Governance Voting</title>
     <link rel="icon" type="image/png" href="torrino-dao.png" />
     <link rel="apple-touch-icon" href="torrino-dao.png" />
-    <meta
-      name="description"
-      content="No Fees • No Manipulation • Full Transparency. Every vote is cryptographically signed, hash-verified, and publicly auditable."
-    />
+    <meta name="description" content="Connect your wallet, view your NFT voting power and vote on Torrino DAO proposals. Explore signed votes and public results on GitHub." />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Torrino DAO Voting" />
-    <meta property="og:description" content="No Fees • No Manipulation • Full Transparency. Every vote is cryptographically signed, hash-verified, and publicly auditable." />
-    <meta property="og:image" content="https://happydev.fi/torrino.dao.voting/OGimage.jpg" />
+    <meta property="og:site_name" content="Torrino DAO" />
+    <meta property="og:title" content="Torrino DAO | Governance Voting" />
+    <meta property="og:description" content="Connect your wallet, view your NFT voting power and vote on Torrino DAO proposals. Explore signed votes and public results on GitHub." />
     <meta property="og:url" content="https://happydev.fi/torrino.dao.voting/" />
-    <meta property="og:site_name" content="Torrino DAO Voting" />
+    <meta property="og:image" content="https://happydev.fi/torrino.dao.voting/brand/laboratory.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1664" />
+    <meta property="og:image:height" content="928" />
+    <meta property="og:image:alt" content="Torrino DAO gecko in its digital asset laboratory" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Torrino DAO Voting" />
-    <meta name="twitter:description" content="No Fees • No Manipulation • Full Transparency. Every vote is cryptographically signed, hash-verified, and publicly auditable." />
-    <meta name="twitter:image" content="https://happydev.fi/torrino.dao.voting/OGimage.jpg" />
-    <meta name="twitter:url" content="https://happydev.fi/torrino.dao.voting/" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css" />
+    <meta name="twitter:title" content="Torrino DAO | Governance Voting" />
+    <meta name="twitter:description" content="Connect your wallet, view your NFT voting power and vote on Torrino DAO proposals. Explore signed votes and public results on GitHub." />
+    <meta name="twitter:image" content="https://happydev.fi/torrino.dao.voting/brand/laboratory.jpg" />
+    <meta name="twitter:image:alt" content="Torrino DAO gecko in its digital asset laboratory" />
+    <link rel="stylesheet" href="style.css?v=torrino-editorial-3" />
   </head>
   <body>
-    <div class="bg"></div>
-    <div class="scanlines"></div>
+    <header class="site-header"><div class="site-header__inner">
+      <a class="site-brand" href="https://torrino.space/" aria-label="Torrino DAO home"><img src="brand/gecko.jpg" width="44" height="44" alt="" /><img src="brand/wordmark.svg" width="215" height="22" alt="Torrino DAO" /></a>
+      <nav aria-label="Governance navigation"><a href="/torrino.dao.voting/" aria-current="page">Voting</a><a href="/torrino.dao.voting/vote.verifier">Verifier</a><a href="/torrino.dao.voting/admin">Admin</a></nav>
+    </div></header>
 
     <div class="page-shell">
       <header class="topbar">
         <div class="brand-block">
-          <p class="eyebrow">Torrino DAO</p>
+          <p class="eyebrow">Torrino DAO · Governance</p>
           <div class="title-row">
-            <img src="torrino-dao.png" alt="Torrino DAO logo" class="brand-logo" />
-            <h1 class="title">TORRINO DAO VOTING</h1>
+            <h1 class="title">Governance voting</h1>
           </div>
           <p class="tagline">
             Governance interface showing voting power based on the NFTs held in the connected wallet.
@@ -56,7 +52,6 @@
           <p id="statusMessage" class="status-message">
             Connect Phantom or Solflare to load wallet NFTs and voting power.
           </p>
-          <p class="platform-pillars">No Fees • No Manipulation • Full Transparency</p>
           <div class="topbar-jumps">
             <a class="chip chip--ghost topbar-jump" href="#nft-voting-weight">
               NFT Voting Weight
@@ -186,7 +181,7 @@
       </section>
 
       <footer class="footer-note">
-        © 2023 Torrino DAO — Developed by Happy<br />
+        © 2023–<span data-copyright-year>2026</span> Torrino DAO — Developed by Happy<br />
         Open-source under Apache 2.0
       </footer>
     </div>
@@ -273,5 +268,6 @@
     <script src="vendor/nacl-fast-1.0.3.min.js"></script>
     <script src="wallet-links.js"></script>
     <script src="app.js"></script>
+    <script src="copyright-year.js"></script>
   </body>
 </html>

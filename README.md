@@ -57,6 +57,15 @@ That file contains:
 
 During voting, the CSV is automatically updated and pushed to GitHub every 10 minutes.
 
+### How the hosted voting service publishes results
+
+The voting page reads the connected Solana address and asks the wallet to sign an off-chain message when casting a vote. The message includes the proposal reference and hash, choice, wallet address and timestamp. The API checks the signature and voting eligibility before recording the vote. The [public verifier](https://happydev.fi/torrino.dao.voting/vote.verifier.html) lets readers compare the proposal data and signed vote with the public CSV.
+
+In production the voting API runs under a dedicated account with write access to voting data. The frontend files are served separately. The API submits CSV publication requests through a local socket to [the publisher](publisher.py), which holds the repository credential. It validates the requested paths, saves snapshots in a persistent queue and builds each update on the latest remote `main`. Pending snapshots are retried after publication failures. This preserves code updates when the next results are published.
+
+The socket integration is selected through `TORRINO_PUBLISH_SOCKET`. When running the source independently without this setting, the server uses its original direct Git integration. Deployment credentials, private configuration and operational logs are kept outside the public source.
+
+
 ### Cryptographic Verification
 
 Every vote includes:

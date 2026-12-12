@@ -1917,6 +1917,13 @@ async function commitVotesCsvToGit(message, options = {}) {
     }
   }
 
+  if (process.env.TORRINO_PUBLISH_SOCKET) {
+    const paths = proposals.map(getProposalCsvRelativePath);
+    const result = await publishVoteCsvs(process.env.TORRINO_PUBLISH_SOCKET, message, paths);
+    console.log("[voting-sync] publisher", result, { message });
+    return;
+  }
+
   await runGitCommand(["add", ...proposals.map((proposal) => getProposalCsvRelativePath(proposal)).filter(Boolean)]);
 
   try {
@@ -1938,6 +1945,24 @@ async function commitVotesCsvToGit(message, options = {}) {
   console.log("[voting-sync] commit pushed", {
     message,
     proposalId: primaryProposal.proposal_id,
+  });
+}
+
+function publishVoteCsvs(socketPath, message, paths) {
+  return new Promise((resolve, reject) => {
+    const socket = require("node:net").createConnection({ path: socketPath });
+    let response = "";
+    socket.setEncoding("utf8");
+    socket.setTimeout(120000, () => socket.destroy(new Error("Publisher timeout")));
+    socket.on("connect", () => socket.write(JSON.stringify({ message, paths }) + "\n"));
+    socket.on("data", (chunk) => { response += chunk; });
+    socket.on("error", reject);
+    socket.on("end", () => {
+      socket.destroy();
+      const status = response.trim();
+      if (status === "published" || status === "queued") resolve(status);
+      else reject(new Error("Publisher did not accept CSVs"));
+    });
   });
 }
 

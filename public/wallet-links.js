@@ -112,6 +112,7 @@
   function provider(record) {
     return {
       isDeepLink: true,
+      walletName: record.wallet,
       publicKey: record.address,
       connect: async () => ({ publicKey: record.address }),
       disconnect: async () => forget(),
@@ -146,7 +147,17 @@
     delete record.pending;
     write(record); // Consume once, including rejected, expired or invalid responses.
     if (Date.now() - pending.createdAt > REQUEST_TTL) throw new Error("WALLET_REQUEST_EXPIRED");
-    if (params.has("errorCode")) throw new Error("WALLET_REQUEST_REJECTED");
+    if (params.has("errorCode")) {
+      const code = Number(params.get("errorCode"));
+      const detail = params.get("errorMessage") || "";
+      let reason = "WALLET_REQUEST_FAILED";
+      if (pending.method === "signMessage" && unsupportedSignature(code, detail)) reason = "WALLET_SIGN_UNSUPPORTED";
+      else if (code === 4001) reason = "WALLET_REQUEST_REJECTED";
+      const error = new Error(reason);
+      error.walletName = record.wallet;
+      error.walletStage = pending.method === "connect" ? "connect" : "sign";
+      throw error;
+    }
     const shared = pending.method === "connect"
       ? nacl.box.before(decode(params.get(`${record.wallet}_encryption_public_key`)), decode(record.secretKey))
       : decode(record.sharedSecret);
@@ -170,5 +181,10 @@
     return { provider: provider(record), vote: { ...vote, signature: response.signature } };
   }
 
-  window.WalletLinks = { connect, restore, forget, handleCallback };
+  function unsupportedSignature(code, message) {
+    return Number(code) === 4200 || Number(code) === -32601 ||
+      /(?:not (?:yet )?supported|unsupported|does not support|not implemented)/i.test(message || "");
+  }
+
+  window.WalletLinks = { connect, restore, forget, handleCallback, unsupportedSignature };
 })();

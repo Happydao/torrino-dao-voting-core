@@ -3,32 +3,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Torrino DAO Vote Verifier</title>
+    <title>Torrino DAO | Vote Verifier</title>
     <link rel="icon" type="image/png" href="torrino-dao.png" />
     <link rel="apple-touch-icon" href="torrino-dao.png" />
-    <meta
-      name="description"
-      content="Manual public verifier for Torrino DAO proposal hashes and vote signatures."
-    />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="style.css" />
+    <meta name="description" content="Independently verify Torrino DAO proposal hashes and wallet signatures using the public voting CSV records." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Torrino DAO" />
+    <meta property="og:title" content="Torrino DAO | Vote Verifier" />
+    <meta property="og:description" content="Independently verify Torrino DAO proposal hashes and wallet signatures using the public voting CSV records." />
+    <meta property="og:url" content="https://happydev.fi/torrino.dao.voting/vote.verifier.html" />
+    <meta property="og:image" content="https://happydev.fi/torrino.dao.voting/brand/laboratory.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1664" />
+    <meta property="og:image:height" content="928" />
+    <meta property="og:image:alt" content="Torrino DAO gecko in its digital asset laboratory" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Torrino DAO | Vote Verifier" />
+    <meta name="twitter:description" content="Independently verify Torrino DAO proposal hashes and wallet signatures using the public voting CSV records." />
+    <meta name="twitter:image" content="https://happydev.fi/torrino.dao.voting/brand/laboratory.jpg" />
+    <meta name="twitter:image:alt" content="Torrino DAO gecko in its digital asset laboratory" />
+    <link rel="stylesheet" href="style.css?v=torrino-editorial-3" />
   </head>
   <body class="verifier-body">
-    <div class="bg"></div>
-    <div class="scanlines"></div>
+    <header class="site-header"><div class="site-header__inner">
+      <a class="site-brand" href="https://torrino.space/" aria-label="Torrino DAO home"><img src="brand/gecko.jpg" width="44" height="44" alt="" /><img src="brand/wordmark.svg" width="215" height="22" alt="Torrino DAO" /></a>
+      <nav aria-label="Governance navigation"><a href="/torrino.dao.voting/">Voting</a><a href="/torrino.dao.voting/vote.verifier" aria-current="page">Verifier</a><a href="/torrino.dao.voting/admin">Admin</a></nav>
+    </div></header>
 
     <div class="page-shell">
       <header class="topbar verifier-topbar">
         <div class="brand-block">
-          <p class="eyebrow">Torrino DAO</p>
+          <p class="eyebrow">Torrino DAO · Governance</p>
           <div class="title-row">
-            <img src="torrino-dao.png" alt="Torrino DAO logo" class="brand-logo" />
-            <h1 class="title">VOTE VERIFIER</h1>
+            <h1 class="title">Vote verifier</h1>
           </div>
           <p class="tagline">
             Manually rebuild the proposal hash from the CSV, then verify that the signed vote uses the same hash and was really signed by the wallet shown in the vote row.
@@ -163,11 +170,12 @@
       </section>
 
       <footer class="footer-note">
-        © 2023 Torrino DAO — Developed by Happy<br />
+        © 2023–<span data-copyright-year>2026</span> Torrino DAO — Developed by Happy<br />
         Open-source under Apache 2.0
       </footer>
     </div>
 
     <script src="vote-verifier.js"></script>
+    <script src="copyright-year.js"></script>
   </body>
 </html>

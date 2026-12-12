@@ -68,7 +68,10 @@ async function initializeApplication() {
     const vote = callback.vote;
     await submitSignedVote(vote.proposalId, vote.voteOption, { message: vote.message, signature: vote.signature }, vote.wallet);
   }
-  if (callbackError) setStatus(getWalletErrorMessage(callbackError));
+  if (callbackError) {
+    reportVotingError(callbackError.walletStage || "callback", callbackError, callbackError.walletName);
+    setStatus(getWalletErrorMessage(callbackError));
+  }
 }
 
 // A browser may restore the pre-redirect page from its back/forward cache.
@@ -102,6 +105,7 @@ function initializeWalletPicker() {
           setStatus("Approve the connection in your wallet app, then return to this browser. If the app did not open, check that it is installed and try again.");
         } catch (error) {
           dialog.close();
+          reportVotingError("connect", error, wallet);
           setStatus(getWalletErrorMessage(error));
         }
       } else {
@@ -113,6 +117,8 @@ function initializeWalletPicker() {
 
 function getWalletErrorMessage(error) {
   const messages = {
+    WALLET_SIGN_UNSUPPORTED: "This wallet account cannot sign the off-chain vote message through this connection. Ledger accounts in Phantom or Solflare may have this limitation.",
+    WALLET_REQUEST_FAILED: "The wallet could not complete the request.",
     WALLET_STORAGE_UNAVAILABLE: "Allow browser storage to connect your mobile wallet, then try again.",
     WALLET_CRYPTO_UNAVAILABLE: "Wallet encryption could not load. Reload the page and try again.",
     WALLET_HTTPS_REQUIRED: "Mobile wallet connections require an HTTPS website.",
@@ -157,6 +163,7 @@ async function connectWallet(provider) {
     return;
   }
 
+  let stage = "connect";
   try {
     setConnectBusy(true, "Connecting wallet...");
     const walletAddress = await connectWalletProvider(provider);
@@ -166,6 +173,7 @@ async function connectWallet(provider) {
     ui.walletAddress.textContent = walletAddress;
     setStatus("Wallet connected. Loading NFTs from the backend...");
 
+    stage = "nfts";
     const walletData = await getWalletNfts(walletAddress);
     state.walletData = walletData;
     updateWalletDashboard(walletAddress, walletData);
@@ -173,6 +181,7 @@ async function connectWallet(provider) {
     setStatus("NFTs loaded successfully. You can vote on every active proposal separately.");
   } catch (error) {
     console.error(error);
+    reportVotingError(stage, error, provider);
     setStatus(getWalletErrorMessage(error));
   } finally {
     setConnectBusy(false);
@@ -451,6 +460,7 @@ async function submitVote(proposalId, voteOption) {
     await submitSignedVote(proposalId, voteOption, signedVote, state.walletAddress);
   } catch (error) {
     console.error(error);
+    reportVotingError("sign", error, provider);
     const message = error && typeof error.message === "string" && error.message.startsWith("WALLET_")
       ? getWalletErrorMessage(error) : getErrorMessage(error);
     setStatus(message);
@@ -521,6 +531,7 @@ async function submitSignedVote(proposalId, voteOption, signedVote, walletAddres
     throw new Error(payload && payload.error ? payload.error : "SERVER_ERROR");
   } catch (error) {
     console.error(error);
+    reportVotingError("submit", error, state.walletProvider);
     const errorMessage = getErrorMessage(error);
     setStatus(errorMessage);
     showVoteFeedback(errorMessage, "error");
@@ -533,7 +544,7 @@ async function submitSignedVote(proposalId, voteOption, signedVote, walletAddres
 
 async function signVoteMessage(provider, proposal, voteOption) {
   if (!provider.isDeepLink && typeof provider.signMessage !== "function") {
-    throw new Error("SIGNATURE_UNAVAILABLE");
+    throw new Error("WALLET_SIGN_UNSUPPORTED");
   }
 
   const proposalFileName = getProposalFileNameById(proposal.proposal_id);
@@ -546,7 +557,15 @@ async function signVoteMessage(provider, proposal, voteOption) {
     setStatus("Approve the vote signature in your wallet app, then return to this browser.");
     return null;
   }
-  const signed = await provider.signMessage(textEncoder.encode(message), "utf8");
+  let signed;
+  try {
+    signed = await provider.signMessage(textEncoder.encode(message), "utf8");
+  } catch (error) {
+    if (WalletLinks.unsupportedSignature(error?.code, error?.message || String(error))) {
+      throw new Error("WALLET_SIGN_UNSUPPORTED");
+    }
+    throw error;
+  }
   const signatureBytes = extractSignatureBytes(signed);
 
   if (!signatureBytes) {
@@ -866,6 +885,25 @@ function clearVoteFeedback() {
   ui.voteFeedback.classList.remove("is-visible", "is-success", "is-error");
 }
 
+function reportVotingError(stage, error, provider) {
+  const message = error?.message || "";
+  const categories = {
+    WALLET_SIGN_UNSUPPORTED: "unsupported", INVALID_WALLET_SIGNATURE: "invalid_signature",
+    WALLET_LINK_INVALID: "invalid_response", SIGNATURE_UNAVAILABLE: "invalid_response",
+    WALLET_REQUEST_REJECTED: "cancelled", WALLET_SESSION_EXPIRED: "expired",
+    WALLET_REQUEST_EXPIRED: "expired", WALLET_STORAGE_UNAVAILABLE: "storage", SERVER_ERROR: "server",
+  };
+  let reason = categories[message] || "unknown";
+  if (Number(error?.code) === 4001 || /user rejected/i.test(message)) reason = "cancelled";
+  if (/failed to fetch|networkerror|load failed/i.test(message)) reason = "network";
+  const name = provider?.walletName || (provider?.isPhantom ? "phantom" : provider?.isSolflare ? "solflare" : provider);
+  const wallet = ["phantom", "solflare"].includes(name) ? name : "unknown";
+  fetch(API_BASE_PATH + "/client-error", {
+    headers: { "X-Voting-Event": [stage, reason, wallet].join("/") },
+    credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store", keepalive: true,
+  }).catch(() => {});
+}
+
 function getErrorMessage(error) {
   if (error && typeof error.message === "string") {
     if (error.message.includes("User rejected")) {
@@ -873,7 +911,7 @@ function getErrorMessage(error) {
     }
 
     if (error.message === "SIGNATURE_UNAVAILABLE") {
-      return "Hardware wallet message signing not supported.";
+      return "The wallet did not return a usable vote signature.";
     }
 
     if (error.message === "VOTING_ENDED") {
